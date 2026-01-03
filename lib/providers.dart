@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'dart:collection';
 import 'package:retrograde_cosmic/database_helper.dart';
 import 'package:retrograde_cosmic/models.dart';
 
@@ -119,7 +120,8 @@ class AppProvider extends ChangeNotifier {
 
   Map<String, double> calculateMonthlySummary(List<Check> checks) {
     // Map of "Month Year" -> Amount
-    final Map<String, double> monthly = {};
+    // Use SplayTreeMap to ensure keys (yyyy-MM) are sorted chronologically
+    final monthly = SplayTreeMap<String, double>();
     
     final now = DateTime.now();
     // Start looking from NEXT month? Or current month forward?
