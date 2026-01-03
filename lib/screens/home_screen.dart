@@ -1,0 +1,159 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:retrograde_cosmic/providers.dart';
+import 'package:retrograde_cosmic/screens/add_check_screen.dart';
+import 'package:retrograde_cosmic/screens/detail_screen.dart';
+import 'package:retrograde_cosmic/screens/payee_management_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Trigger data load on init (or use FutureBuilder, or InitState in StatefulWidget)
+    // For simplicity with StatelessWidget, we can call it in build if safe, 
+    // or better, call it in main or use a StatefulWidget wrapper.
+    // Provider best practice: use 'listen: false' in initState.
+    // We'll convert to StatefulWidget to load data once.
+    
+    return const _HomeScreenContent();
+  }
+}
+
+class _HomeScreenContent extends StatefulWidget {
+  const _HomeScreenContent();
+
+  @override
+  State<_HomeScreenContent> createState() => _HomeScreenContentState();
+}
+
+class _HomeScreenContentState extends State<_HomeScreenContent> {
+  @override
+  void initState() {
+    super.initState();
+    // Defer loading to next frame or use microtask
+    Future.microtask(() => 
+      Provider.of<AppProvider>(context, listen: false).loadData()
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<AppProvider>(context);
+    final summary = provider.summary;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Gestor de Cheques'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.people),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PayeeManagementScreen()),
+              );
+            },
+            tooltip: 'Gestionar Proveedores',
+          )
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _SummaryCard(
+                title: 'Vencen Hoy',
+                amount: summary['today'] ?? 0,
+                color: Colors.red.shade100,
+                onTap: () => _navigateToDetail(context, 'today'),
+              ),
+              const SizedBox(height: 10),
+              _SummaryCard(
+                title: 'Esta Semana',
+                amount: summary['week'] ?? 0,
+                color: Colors.orange.shade100,
+                onTap: () => _navigateToDetail(context, 'week'),
+              ),
+              const SizedBox(height: 10),
+              _SummaryCard(
+                title: 'Este Mes',
+                amount: summary['month'] ?? 0,
+                color: Colors.blue.shade100,
+                onTap: () => _navigateToDetail(context, 'month'),
+              ),
+              const SizedBox(height: 10),
+              _SummaryCard(
+                title: 'Este Año',
+                amount: summary['year'] ?? 0,
+                color: Colors.green.shade100,
+                onTap: () => _navigateToDetail(context, 'year'),
+              ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AddCheckScreen()),
+          );
+        },
+        child: const Icon(Icons.add),
+        tooltip: 'Nuevo Cheque',
+      ),
+    );
+  }
+
+  void _navigateToDetail(BuildContext context, String filterType) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DetailScreen(filterType: filterType),
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final String title;
+  final double amount;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _SummaryCard({
+    required this.title,
+    required this.amount,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: color,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(
+                '\$${amount.toStringAsFixed(2)}',
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
