@@ -15,7 +15,16 @@ class DetailScreen extends StatelessWidget {
       case 'week': return 'Esta Semana';
       case 'month': return 'Este Mes';
       case 'year': return 'Este Año';
-      default: return 'Detalle';
+      default: 
+        if (filterType.startsWith('month_')) {
+             final parts = filterType.split('_');
+             if (parts.length == 3) {
+               // Simple mapping or better formatting
+               // Assuming user wants "Mes Año"
+               return 'Detalle Mensual';
+             }
+        }
+        return 'Detalle';
     }
   }
 
@@ -43,7 +52,7 @@ class DetailScreen extends StatelessWidget {
               return Card(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: ListTile(
-                  title: Text('$payeeName - \$${check.amount.toStringAsFixed(2)}'),
+                  title: Text('$payeeName - ${NumberFormat.currency(locale: 'es_AR', symbol: '\$', decimalDigits: 0, customPattern: '\$ #,###').format(check.amount)}'),
                   subtitle: Text(
                     'Banco: ${check.bank}\nVence: ${DateFormat('dd/MM/yyyy').format(check.dueDate)}',
                   ),
@@ -86,14 +95,25 @@ class DetailScreen extends StatelessWidget {
 
        switch (type) {
          case 'today':
-           return diff == 0;
+           return diff <= 0; // Today or Overdue
          case 'week':
-           return diff >= 0 && diff < 7;
+           return diff < 7; // Overdue + Next 7 days
          case 'month':
            return due.month == todayDate.month && due.year == todayDate.year; // Note: This ignores year if only checking month usually? No, must trigger on same year too.
          case 'year':
            return due.year == todayDate.year;
          default:
+           // Handle specific month: "month_yyyy_MM"
+           if (type.startsWith('month_')) {
+             final parts = type.split('_');
+             if (parts.length == 3) {
+               final year = int.tryParse(parts[1]);
+               final month = int.tryParse(parts[2]);
+               if (year != null && month != null) {
+                 return due.year == year && due.month == month;
+               }
+             }
+           }
            return false;
        }
     }).toList();

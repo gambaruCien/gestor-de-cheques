@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:retrograde_cosmic/providers.dart';
 import 'package:retrograde_cosmic/screens/add_check_screen.dart';
@@ -77,53 +78,45 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
             children: [
               _SummaryCard(
                 title: 'Vencen Hoy',
-                amount: summary['today'] ?? 0,
+                amount: summary['today']?['amount'] ?? 0,
+                count: summary['today']?['count'] ?? 0,
                 color: Colors.red.shade100,
                 onTap: () => _navigateToDetail(context, 'today'),
               ),
               const SizedBox(height: 10),
               _SummaryCard(
                 title: 'Esta Semana',
-                amount: summary['week'] ?? 0,
+                amount: summary['week']?['amount'] ?? 0,
+                count: summary['week']?['count'] ?? 0,
                 color: Colors.orange.shade100,
                 onTap: () => _navigateToDetail(context, 'week'),
               ),
               const SizedBox(height: 10),
               _SummaryCard(
                 title: 'Este Mes',
-                amount: summary['month'] ?? 0,
+                amount: summary['month']?['amount'] ?? 0,
+                count: summary['month']?['count'] ?? 0,
                 color: Colors.blue.shade100,
                 onTap: () => _navigateToDetail(context, 'month'),
               ),
               const SizedBox(height: 10),
               // Future Months List
               ...provider.monthlySummary.entries.map((entry) {
-                // Formatting key "yyyy-MM" to readable "Mes Año" or just "Mes" is tricky without DateFormat.
-                // But we can parse it back.
-                final parts = entry.key.split('-');
-                final date = DateTime(int.parse(parts[0]), int.parse(parts[1]));
-                // Note: To use localized names properly, we need intl initialization which we added but commented out.
-                // For now, let's just use MM/yyyy or similar simple format or hardcode generic logic.
-                // Assuming user speaks Spanish, let's map month number to name roughly or reuse logic?
-                // Better: Use a helper to format.
+                final key = entry.key; // "yyyy-MM"
+                final value = entry.value; // Map {amount, count}
+                
+                final startParts = key.split('-');
+                final date = DateTime(int.parse(startParts[0]), int.parse(startParts[1]));
                 
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _SummaryCard(
                     title: _formatMonthYear(date),
-                    amount: entry.value,
+                    amount: value['amount'] ?? 0,
+                    count: value['count'] ?? 0,
                     color: Colors.green.shade100,
-                    // We need to pass a specific filter to Logic? or just pass "month" and a date?
-                    // DetailScreen assumes 'today', 'week', etc. 
-                    // We need to upgrade DetailScreen or add a new type like 'specific_month'.
-                    // For now, let's keep it simple: Just show amounts. Navigation needs Refactor if we want "Detail of Future Month".
-                    // User Request: "resumen de cada mes futuro... con su correspondiente total acumulado".
-                    // Didn't strictly ask for navigation to detail for these yet, but implied structure suggests it.
-                    // I will add 'specific_month' logic to DetailScreen later or pass params.
-                    // To avoid large refactor now, I will just show the card.
-                    // If user clicks, maybe just show all pending?
-                    // Let's implement NO OP onTap or a basic one.
-                    onTap: () {}, 
+                    // Navigate to specific month detail
+                    onTap: () => _navigateToDetail(context, 'month_${startParts[0]}_${startParts[1]}'), 
                   ),
                 );
               }),
@@ -166,12 +159,14 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
 class _SummaryCard extends StatelessWidget {
   final String title;
   final double amount;
+  final int count; // Added count
   final Color color;
   final VoidCallback onTap;
 
   const _SummaryCard({
     required this.title,
     required this.amount,
+    required this.count, // param
     required this.color,
     required this.onTap,
   });
@@ -189,11 +184,31 @@ class _SummaryCard extends StatelessWidget {
             children: [
               Text(title, style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
-              Text(
-                '\$${amount.toStringAsFixed(2)}',
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    NumberFormat.currency(locale: 'es_AR', symbol: '\$', decimalDigits: 0, customPattern: '\$ #,###').format(amount),
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      '($count)',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                         fontWeight: FontWeight.bold,
+                         color: Colors.black87
+                      ),
+                    ),
+                  )
+                ],
               ),
             ],
           ),

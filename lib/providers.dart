@@ -14,8 +14,8 @@ class AppProvider extends ChangeNotifier {
   List<Bank> get banks => _banks;
   List<Check> get checks => _checks;
 
-  Map<String, dynamic> get summary => calculateSummary(_checks);
-  Map<String, double> get monthlySummary => calculateMonthlySummary(_checks);
+  Map<String, Map<String, dynamic>> get summary => calculateSummary(_checks);
+  Map<String, Map<String, dynamic>> get monthlySummary => calculateMonthlySummary(_checks);
 
   Future<void> loadData() async {
     _payees = await _dbHelper.getPayees();
@@ -68,69 +68,68 @@ class AppProvider extends ChangeNotifier {
   // Helper to convert status for DB update if needed, but I'll trust loadData for now 
   // or implement logic. The DB Helper takes string.
   
-  Map<String, double> calculateSummary(List<Check> checks) {
-    double today = 0;
-    double week = 0;
-    double month = 0;
-    double year = 0;
+  Map<String, Map<String, dynamic>> calculateSummary(List<Check> checks) {
+    double todayAmt = 0;
+    int todayCnt = 0;
+    
+    double weekAmt = 0;
+    int weekCnt = 0;
+    
+    double monthAmt = 0;
+    int monthCnt = 0;
+    
+    double yearAmt = 0;
+    int yearCnt = 0;
     
     final now = DateTime.now();
     final todayDate = DateTime(now.year, now.month, now.day);
-    // Start of next day for comparison might be easier, or just strip time.
     
     for (var check in checks) {
       if (check.status != CheckStatus.pending) continue;
       
-      // Strip time from check due date for comparison?
-      // Usually due date is Date only, but we stored as millis.
-      // Let's strip time from check.dueDate
       final due = DateTime(check.dueDate.year, check.dueDate.month, check.dueDate.day);
       
       final diff = due.difference(todayDate).inDays;
       
-      if (diff == 0) {
-        today += check.amount;
+      // "Vencen Hoy" includes today AND past due (overdue)
+      if (diff <= 0) {
+        todayAmt += check.amount;
+        todayCnt++;
       }
       
-      // Week: 0 to 6 days? Or "This Week" (Sunday-Saturday)?
-      // Spec: "Vencen esta Semana". Usually means "Last 7 days" or "Current Calendar Week".
-      // Let's interpret as "Next 7 days" including today.
-      if (diff >= 0 && diff < 7) {
-        week += check.amount;
+      // "Esta Semana" includes overdue + next 7 days
+      if (diff < 7) {
+        weekAmt += check.amount;
+        weekCnt++;
       }
       
-      // Month: "This Month" usually means "Current Month" (e.g. Jan 1 to Jan 31).
+      // Month: "This Month"
       if (due.month == todayDate.month && due.year == todayDate.year) {
-        month += check.amount;
+        monthAmt += check.amount;
+        monthCnt++;
       }
       
       // Year: "This Year"
       if (due.year == todayDate.year) {
-         year += check.amount;
+         yearAmt += check.amount;
+         yearCnt++;
       }
     }
     
     return {
-      'today': today,
-      'week': week,
-      'month': month,
-      'year': year,
+      'today': {'amount': todayAmt, 'count': todayCnt},
+      'week': {'amount': weekAmt, 'count': weekCnt},
+      'month': {'amount': monthAmt, 'count': monthCnt},
+      'year': {'amount': yearAmt, 'count': yearCnt},
     };
   }
 
-  Map<String, double> calculateMonthlySummary(List<Check> checks) {
-    // Map of "Month Year" -> Amount
+  Map<String, Map<String, dynamic>> calculateMonthlySummary(List<Check> checks) {
+    // Map of "Month Year" -> {amount, count}
     // Use SplayTreeMap to ensure keys (yyyy-MM) are sorted chronologically
-    final monthly = SplayTreeMap<String, double>();
+    final monthly = SplayTreeMap<String, Map<String, dynamic>>();
     
     final now = DateTime.now();
-    // Start looking from NEXT month? Or current month forward?
-    // User said "meses futuros", replacing "Este Año".
-    // "Future months in which there are checks". 
-    // Usually means excluding current month if "Este Mes" card exists.
-    // Or just all future months including current if relevant?
-    // Since "Este Mes" exists separately, let's show months strictly AFTER this month.
-    
     final nextMonthStart = DateTime(now.year, now.month + 1, 1);
 
     for (var check in checks) {
@@ -140,12 +139,14 @@ class AppProvider extends ChangeNotifier {
        
        if (due.isBefore(nextMonthStart)) continue;
 
-       // Key format: "MM/yyyy" or readable "Month Year"
-       // Use a sortable key or just handle sorting in UI?
-       // Let's use "yyyy-MM" for sorting simplicity in keys, UI can format.
        final key = "${due.year}-${due.month.toString().padLeft(2, '0')}";
        
-       monthly[key] = (monthly[key] ?? 0) + check.amount;
+       if (!monthly.containsKey(key)) {
+         monthly[key] = {'amount': 0.0, 'count': 0};
+       }
+       
+       monthly[key]!['amount'] += check.amount;
+       monthly[key]!['count'] += 1;
     }
     
     return monthly;
