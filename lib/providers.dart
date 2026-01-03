@@ -13,7 +13,8 @@ class AppProvider extends ChangeNotifier {
   List<Bank> get banks => _banks;
   List<Check> get checks => _checks;
 
-  Map<String, double> get summary => calculateSummary(_checks);
+  Map<String, dynamic> get summary => calculateSummary(_checks);
+  Map<String, double> get monthlySummary => calculateMonthlySummary(_checks);
 
   Future<void> loadData() async {
     _payees = await _dbHelper.getPayees();
@@ -114,6 +115,38 @@ class AppProvider extends ChangeNotifier {
       'month': month,
       'year': year,
     };
+  }
+
+  Map<String, double> calculateMonthlySummary(List<Check> checks) {
+    // Map of "Month Year" -> Amount
+    final Map<String, double> monthly = {};
+    
+    final now = DateTime.now();
+    // Start looking from NEXT month? Or current month forward?
+    // User said "meses futuros", replacing "Este Año".
+    // "Future months in which there are checks". 
+    // Usually means excluding current month if "Este Mes" card exists.
+    // Or just all future months including current if relevant?
+    // Since "Este Mes" exists separately, let's show months strictly AFTER this month.
+    
+    final nextMonthStart = DateTime(now.year, now.month + 1, 1);
+
+    for (var check in checks) {
+       if (check.status != CheckStatus.pending) continue;
+       
+       final due = DateTime(check.dueDate.year, check.dueDate.month, check.dueDate.day);
+       
+       if (due.isBefore(nextMonthStart)) continue;
+
+       // Key format: "MM/yyyy" or readable "Month Year"
+       // Use a sortable key or just handle sorting in UI?
+       // Let's use "yyyy-MM" for sorting simplicity in keys, UI can format.
+       final key = "${due.year}-${due.month.toString().padLeft(2, '0')}";
+       
+       monthly[key] = (monthly[key] ?? 0) + check.amount;
+    }
+    
+    return monthly;
   }
 }
 

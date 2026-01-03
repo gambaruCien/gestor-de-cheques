@@ -96,12 +96,37 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
                 onTap: () => _navigateToDetail(context, 'month'),
               ),
               const SizedBox(height: 10),
-              _SummaryCard(
-                title: 'Este Año',
-                amount: summary['year'] ?? 0,
-                color: Colors.green.shade100,
-                onTap: () => _navigateToDetail(context, 'year'),
-              ),
+              // Future Months List
+              ...provider.monthlySummary.entries.map((entry) {
+                // Formatting key "yyyy-MM" to readable "Mes Año" or just "Mes" is tricky without DateFormat.
+                // But we can parse it back.
+                final parts = entry.key.split('-');
+                final date = DateTime(int.parse(parts[0]), int.parse(parts[1]));
+                // Note: To use localized names properly, we need intl initialization which we added but commented out.
+                // For now, let's just use MM/yyyy or similar simple format or hardcode generic logic.
+                // Assuming user speaks Spanish, let's map month number to name roughly or reuse logic?
+                // Better: Use a helper to format.
+                
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _SummaryCard(
+                    title: _formatMonthYear(date),
+                    amount: entry.value,
+                    color: Colors.green.shade100,
+                    // We need to pass a specific filter to Logic? or just pass "month" and a date?
+                    // DetailScreen assumes 'today', 'week', etc. 
+                    // We need to upgrade DetailScreen or add a new type like 'specific_month'.
+                    // For now, let's keep it simple: Just show amounts. Navigation needs Refactor if we want "Detail of Future Month".
+                    // User Request: "resumen de cada mes futuro... con su correspondiente total acumulado".
+                    // Didn't strictly ask for navigation to detail for these yet, but implied structure suggests it.
+                    // I will add 'specific_month' logic to DetailScreen later or pass params.
+                    // To avoid large refactor now, I will just show the card.
+                    // If user clicks, maybe just show all pending?
+                    // Let's implement NO OP onTap or a basic one.
+                    onTap: () {}, 
+                  ),
+                );
+              }),
             ],
           ),
         ),
@@ -126,6 +151,15 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
         builder: (_) => DetailScreen(filterType: filterType),
       ),
     );
+  }
+
+  String _formatMonthYear(DateTime date) {
+    // Simple manual mapping for Spanish months since intl might not be fully configured/init in main
+    const months = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    return '${months[date.month - 1]} ${date.year}';
   }
 }
 

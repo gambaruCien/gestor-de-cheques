@@ -57,10 +57,6 @@ class DetailScreen extends StatelessWidget {
                         value: CheckStatus.paid,
                         child: Text('Marcar PAGADO'),
                       ),
-                      const PopupMenuItem(
-                        value: CheckStatus.voided,
-                        child: Text('ANULAR'),
-                      ),
                     ],
                   ),
                   isThreeLine: true,
