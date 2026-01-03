@@ -6,15 +6,18 @@ class AppProvider extends ChangeNotifier {
   final DatabaseHelper _dbHelper = DatabaseHelper();
   
   List<Payee> _payees = [];
+  List<Bank> _banks = [];
   List<Check> _checks = [];
 
   List<Payee> get payees => _payees;
+  List<Bank> get banks => _banks;
   List<Check> get checks => _checks;
 
   Map<String, double> get summary => calculateSummary(_checks);
 
   Future<void> loadData() async {
     _payees = await _dbHelper.getPayees();
+    _banks = await _dbHelper.getBanks();
     _checks = await _dbHelper.getChecks();
     notifyListeners();
   }
@@ -22,8 +25,12 @@ class AppProvider extends ChangeNotifier {
   Future<void> addPayee(String name) async {
     final payee = Payee(name: name);
     final id = await _dbHelper.insertPayee(payee);
-    // Reload acts as "fetch latest" to get ID back correctly if needed, or we construct local
-    // Simplest is to reload generic list or single item.
+    await loadData();
+  }
+
+  Future<void> addBank(String name) async {
+    final bank = Bank(name: name);
+    await _dbHelper.insertBank(bank);
     await loadData();
   }
 

@@ -54,6 +54,13 @@ class DatabaseHelper {
         name TEXT
       )
     ''');
+
+    await db.execute('''
+      CREATE TABLE banks(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT
+      )
+    ''');
     
     await db.execute('''
       CREATE TABLE checks(
@@ -79,6 +86,18 @@ class DatabaseHelper {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('payees');
     return List.generate(maps.length, (i) => Payee.fromMap(maps[i]));
+  }
+
+  // Banks
+  Future<int> insertBank(Bank bank) async {
+    final db = await database;
+    return await db.insert('banks', bank.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<List<Bank>> getBanks() async {
+    final db = await database;
+    final List<Map<String, dynamic>> maps = await db.query('banks');
+    return List.generate(maps.length, (i) => Bank.fromMap(maps[i]));
   }
 
   // Checks

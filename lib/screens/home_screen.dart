@@ -4,6 +4,7 @@ import 'package:retrograde_cosmic/providers.dart';
 import 'package:retrograde_cosmic/screens/add_check_screen.dart';
 import 'package:retrograde_cosmic/screens/detail_screen.dart';
 import 'package:retrograde_cosmic/screens/payee_management_screen.dart';
+import 'package:retrograde_cosmic/screens/bank_management_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -55,7 +56,17 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
               );
             },
             tooltip: 'Gestionar Proveedores',
-          )
+          ),
+          IconButton(
+            icon: const Icon(Icons.account_balance),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const BankManagementScreen()),
+              );
+            },
+            tooltip: 'Gestionar Bancos',
+          ),
         ],
       ),
       body: SingleChildScrollView(

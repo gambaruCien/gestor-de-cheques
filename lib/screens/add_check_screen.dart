@@ -21,15 +21,7 @@ class _AddCheckScreenState extends State<AddCheckScreen> {
   DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
   final _amountController = TextEditingController();
 
-  final List<String> _banks = [
-    'Banco de Corrientes',
-    'Banco Nación',
-    'Banco Galicia',
-    'Banco Santander',
-    'Banco Macro',
-    'BBVA',
-    'Otro'
-  ];
+  // final List<String> _banks = [...]; // Removed in favor of dynamic provider
 
   @override
   void dispose() {
@@ -93,14 +85,18 @@ class _AddCheckScreenState extends State<AddCheckScreen> {
           child: ListView(
             children: [
               // Bank Dropdown
-              DropdownButtonFormField<String>(
-                value: _selectedBank,
-                decoration: const InputDecoration(labelText: 'Banco'),
-                items: _banks.map((bank) {
-                  return DropdownMenuItem(value: bank, child: Text(bank));
-                }).toList(),
-                onChanged: (val) => setState(() => _selectedBank = val),
-                 validator: (val) => val == null ? 'Requerido' : null,
+              Consumer<AppProvider>(
+                builder: (context, provider, child) {
+                  return DropdownButtonFormField<String>(
+                    value: _selectedBank,
+                    decoration: const InputDecoration(labelText: 'Banco'),
+                    items: provider.banks.map((bank) {
+                      return DropdownMenuItem(value: bank.name, child: Text(bank.name));
+                    }).toList(),
+                    onChanged: (val) => setState(() => _selectedBank = val),
+                    validator: (val) => val == null ? 'Requerido' : null,
+                  );
+                },
               ),
               const SizedBox(height: 16),
               

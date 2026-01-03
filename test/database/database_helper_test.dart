@@ -59,5 +59,17 @@ void main() {
       expect(checks.length, 1);
       expect(checks.first.amount, 500.0);
     });
+
+    test('Insert and Get Bank', () async {
+      await dbHelper.initDatabase(inMemory: true);
+      
+      final bank = Bank(name: 'Banco Personalizado');
+      final id = await dbHelper.insertBank(bank);
+      expect(id, isNonZero);
+
+      final banks = await dbHelper.getBanks();
+      expect(banks.isNotEmpty, true);
+      expect(banks.first.name, 'Banco Personalizado');
+    });
   });
 }
