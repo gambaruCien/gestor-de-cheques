@@ -26,13 +26,33 @@ class AppProvider extends ChangeNotifier {
 
   Future<void> addPayee(String name) async {
     final payee = Payee(name: name);
-    final id = await _dbHelper.insertPayee(payee);
+    await _dbHelper.insertPayee(payee);
+    await loadData();
+  }
+
+  Future<void> updatePayee(Payee payee) async {
+    await _dbHelper.updatePayee(payee);
+    await loadData();
+  }
+
+  Future<void> deletePayee(int id) async {
+    await _dbHelper.deletePayee(id);
     await loadData();
   }
 
   Future<void> addBank(String name) async {
     final bank = Bank(name: name);
     await _dbHelper.insertBank(bank);
+    await loadData();
+  }
+
+  Future<void> updateBank(Bank bank) async {
+    await _dbHelper.updateBank(bank);
+    await loadData();
+  }
+
+  Future<void> deleteBank(int id) async {
+    await _dbHelper.deleteBank(id);
     await loadData();
   }
 

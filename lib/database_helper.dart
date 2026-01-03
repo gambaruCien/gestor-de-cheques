@@ -91,7 +91,7 @@ class DatabaseHelper {
   // Payees
   Future<int> insertPayee(Payee payee) async {
     final db = await database;
-    return await db.insert('payees', payee.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    return await db.insert('payees', payee.toMap());
   }
 
   Future<List<Payee>> getPayees() async {
@@ -100,16 +100,54 @@ class DatabaseHelper {
     return List.generate(maps.length, (i) => Payee.fromMap(maps[i]));
   }
 
+  Future<int> updatePayee(Payee payee) async {
+    final db = await database;
+    return await db.update(
+      'payees',
+      payee.toMap(),
+      where: 'id = ?',
+      whereArgs: [payee.id],
+    );
+  }
+
+  Future<int> deletePayee(int id) async {
+    final db = await database;
+    return await db.delete(
+      'payees',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
   // Banks
   Future<int> insertBank(Bank bank) async {
     final db = await database;
-    return await db.insert('banks', bank.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+    return await db.insert('banks', bank.toMap());
   }
 
   Future<List<Bank>> getBanks() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('banks');
     return List.generate(maps.length, (i) => Bank.fromMap(maps[i]));
+  }
+
+  Future<int> updateBank(Bank bank) async {
+    final db = await database;
+    return await db.update(
+      'banks',
+      bank.toMap(),
+      where: 'id = ?',
+      whereArgs: [bank.id],
+    );
+  }
+
+  Future<int> deleteBank(int id) async {
+    final db = await database;
+    return await db.delete(
+      'banks',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   // Checks
