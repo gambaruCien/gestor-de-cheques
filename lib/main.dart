@@ -4,8 +4,18 @@ import 'package:retrograde_cosmic/providers.dart';
 import 'package:retrograde_cosmic/screens/home_screen.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'dart:io';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  if (Platform.isWindows || Platform.isLinux) {
+    // Initialize FFI
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+
   // Initialize locale data for dates if needed, usually nice for date formatting
   // await initializeDateFormatting('es'); // Requires intl dependency setup properly
   

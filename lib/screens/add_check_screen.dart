@@ -21,7 +21,15 @@ class _AddCheckScreenState extends State<AddCheckScreen> {
   DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
   final _amountController = TextEditingController();
 
-  final List<String> _banks = ['Banco A', 'Banco B', 'Banco C', 'Banco D'];
+  final List<String> _banks = [
+    'Banco de Corrientes',
+    'Banco Nación',
+    'Banco Galicia',
+    'Banco Santander',
+    'Banco Macro',
+    'BBVA',
+    'Otro'
+  ];
 
   @override
   void dispose() {
