@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class UpdateService {
   // TODO: Replace with your actual version file URL (e.g., GitHub raw content)
-  static const String _versionUrl = 'https://raw.githubusercontent.com/TU_USUARIO/TU_REPO/main/version.json';
+  static const String _versionUrl = 'https://raw.githubusercontent.com/gambaruCien/gestor-de-cheques/main/version.json';
 
   Future<void> checkForUpdates(BuildContext context, {bool silent = false}) async {
     try {
