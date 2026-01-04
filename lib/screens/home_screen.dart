@@ -6,6 +6,7 @@ import 'package:retrograde_cosmic/screens/add_check_screen.dart';
 import 'package:retrograde_cosmic/screens/detail_screen.dart';
 import 'package:retrograde_cosmic/screens/payee_management_screen.dart';
 import 'package:retrograde_cosmic/screens/bank_management_screen.dart';
+import 'package:retrograde_cosmic/screens/settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -48,6 +49,14 @@ class _HomeScreenContentState extends State<_HomeScreenContent> {
       appBar: AppBar(
         title: const Text('Gestor de Cheques'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
+            ),
+            tooltip: 'Configuración',
+          ),
           IconButton(
             icon: const Icon(Icons.people),
             onPressed: () {

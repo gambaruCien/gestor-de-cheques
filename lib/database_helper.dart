@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:retrograde_cosmic/models.dart';
@@ -177,7 +178,25 @@ class DatabaseHelper {
     );
   }
   
-  // Helper to close (for tests)
+  // Backup & Restore
+  Future<String> getDbPath() async {
+    return join(await getDatabasesPath(), 'checks_manager.db');
+  }
+
+  Future<void> restoreDatabase(String sourcePath) async {
+    final dbPath = await getDbPath();
+    
+    await close();
+    
+    // Wait a bit to ensure lock is released? Usually close is enough.
+    
+    final sourceFile = File(sourcePath);
+    await sourceFile.copy(dbPath);
+    
+    // Re-open to verify
+    await initDatabase();
+  }
+  
   Future<void> close() async {
     if (_database != null) {
       await _database!.close();

@@ -1,5 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'dart:collection';
+import 'dart:io';
+import 'package:intl/intl.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:retrograde_cosmic/database_helper.dart';
 import 'package:retrograde_cosmic/models.dart';
 
@@ -59,6 +65,45 @@ class AppProvider extends ChangeNotifier {
   Future<void> addCheck(Check check) async {
     await _dbHelper.insertCheck(check);
     await loadData();
+  }
+
+  // Backup & Restore Logic
+  Future<void> exportDatabase() async {
+    try {
+      final dbPath = await _dbHelper.getDbPath();
+      final tempDir = await getTemporaryDirectory();
+      final backupPath = p.join(tempDir.path, 'ChecksManager_Backup_${DateFormat('yyyyMMdd_HHmm').format(DateTime.now())}.db');
+      
+      // Copy to temp
+      await File(dbPath).copy(backupPath);
+      
+      // Share
+      await Share.shareXFiles(
+        [XFile(backupPath)],
+        text: 'Copia de Seguridad - Cheques',
+      );
+    } catch (e) {
+      debugPrint('Error exporting database: $e');
+      rethrow;
+    }
+  }
+
+  Future<void> importDatabase() async {
+    try {
+      final result = await FilePicker.platform.pickFiles();
+      if (result != null && result.files.single.path != null) {
+        final sourcePath = result.files.single.path!;
+        
+        // Basic validation (optional extension check)
+        // if (!sourcePath.endsWith('.db')) throw Exception('Archivo no válido');
+
+        await _dbHelper.restoreDatabase(sourcePath);
+        await loadData(); // Reload all data from new DB
+      }
+    } catch (e) {
+      debugPrint('Error importing database: $e');
+      rethrow;
+    }
   }
 
   Future<void> updateCheckStatus(Check check, CheckStatus status) async {
